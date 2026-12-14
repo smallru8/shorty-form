@@ -1,0 +1,25 @@
+[Unit]
+Description=Survey API (FastAPI)
+After=network.target mysqld.service
+Wants=mysqld.service
+
+[Service]
+Type=simple
+User=survey
+Group=survey
+WorkingDirectory=/opt/survey/backend
+# 設定讀取 /opt/survey/backend/.env（權限 600，僅 survey 使用者可讀）
+ExecStart=/opt/survey/backend/.venv/bin/gunicorn app.main:app \
+    --worker-class uvicorn.workers.UvicornWorker \
+    --workers 2 \
+    --bind 127.0.0.1:8000 \
+    --forwarded-allow-ips 127.0.0.1 \
+    --access-logfile - \
+    --timeout 60
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

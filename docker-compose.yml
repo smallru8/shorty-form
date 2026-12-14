@@ -1,0 +1,67 @@
+# 範例：問卷系統 + MySQL
+#
+# 所有機敏值都從執行 docker compose 的環境變數帶入（沒有預設值，未設定會直接報錯），例如：
+#   export SECRET_KEY=$(openssl rand -hex 32) DB_PASSWORD=... MYSQL_ROOT_PASSWORD=... ADMIN_PASSWORD=...
+#   docker compose up -d --build
+# 或由 CI/CD、Docker secrets、K8s 等注入同名環境變數。
+#
+# 若已有既有的 MySQL，可只部署 app 服務，把 DB_HOST 指向該資料庫。
+
+services:
+  app:
+    build: .
+    image: s8-rg-survey:latest
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    volumes:
+      # 上傳的圖片；要用外部空間時改成主機路徑，例如 /mnt/nas/survey-uploads:/data/uploads
+      - uploads:/data/uploads
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME:-survey}
+      DB_USER: ${DB_USER:-survey}
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+      SECRET_KEY: ${SECRET_KEY:?SECRET_KEY is required}
+      TOKEN_EXPIRE_MINUTES: ${TOKEN_EXPIRE_MINUTES:-720}
+      ACCOUNT_HEADER: ${ACCOUNT_HEADER:-X-Account}
+      ACCOUNT_PRIORITY: ${ACCOUNT_PRIORITY:-header}
+      CLIENT_IP_HEADER: ${CLIENT_IP_HEADER:-}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?ADMIN_PASSWORD is required}
+      ADMIN_RESET_TOTP: ${ADMIN_RESET_TOTP:-false}
+      TOTP_ISSUER: ${TOTP_ISSUER:-Survey}
+      CORS_ORIGINS: ${CORS_ORIGINS:-}
+      API_DOCS_ENABLED: ${API_DOCS_ENABLED:-false}
+      SITE_TITLE: ${SITE_TITLE:-}
+      UPLOAD_DIR: /data/uploads
+      UPLOAD_MAX_MB: ${UPLOAD_MAX_MB:-5}
+      IMPORT_MAX_MB: ${IMPORT_MAX_MB:-50}
+      UPLOAD_CLEANUP_INTERVAL_HOURS: ${UPLOAD_CLEANUP_INTERVAL_HOURS:-24}
+      UPLOAD_CLEANUP_GRACE_HOURS: ${UPLOAD_CLEANUP_GRACE_HOURS:-24}
+      WEB_CONCURRENCY: ${WEB_CONCURRENCY:-2}
+
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-survey}
+      MYSQL_USER: ${DB_USER:-survey}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?MYSQL_ROOT_PASSWORD is required}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  mysql-data:
+  uploads:

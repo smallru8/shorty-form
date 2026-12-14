@@ -1,0 +1,1663 @@
+{
+  "_comment": "前後端共用的條件邏輯 / 驗證測試案例。backend/tests/test_logic.py 與 frontend/src/logic/*.spec.js 都會讀這個檔案，兩邊結果必須一致。",
+  "definitions": {
+    "xuanwu": {
+      "sections": [
+        {
+          "key": "s1",
+          "title": "基本",
+          "questions": [
+            {
+              "key": "q1",
+              "type": "radio",
+              "title": "你用過Discord嗎？",
+              "required": true,
+              "options": [
+                "是",
+                "否"
+              ]
+            },
+            {
+              "key": "q2",
+              "type": "linear_scale",
+              "title": "滿意度",
+              "required": true,
+              "settings": {
+                "min": 1,
+                "max": 5
+              },
+              "visible_if": {
+                "logic": "and",
+                "conditions": [
+                  {
+                    "question": "q1",
+                    "operator": "eq",
+                    "value": "是"
+                  }
+                ]
+              }
+            },
+            {
+              "key": "q3",
+              "type": "checkbox",
+              "title": "用過哪些功能",
+              "required": true,
+              "options": [
+                "A",
+                "B",
+                "C"
+              ],
+              "settings": {
+                "has_other": true
+              },
+              "visible_if": {
+                "logic": "and",
+                "conditions": [
+                  {
+                    "question": "q1",
+                    "operator": "eq",
+                    "value": "是"
+                  }
+                ]
+              }
+            },
+            {
+              "key": "q4",
+              "type": "paragraph",
+              "title": "建議",
+              "required": false,
+              "visible_if": {
+                "logic": "and",
+                "conditions": [
+                  {
+                    "question": "q1",
+                    "operator": "eq",
+                    "value": "是"
+                  }
+                ]
+              }
+            },
+            {
+              "key": "q5",
+              "type": "short_text",
+              "title": "為什麼沒用過",
+              "required": false,
+              "visible_if": {
+                "logic": "and",
+                "conditions": [
+                  {
+                    "question": "q1",
+                    "operator": "eq",
+                    "value": "否"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "chain": {
+      "sections": [
+        {
+          "key": "s1",
+          "questions": [
+            {
+              "key": "a",
+              "type": "radio",
+              "title": "A",
+              "options": [
+                "y",
+                "n"
+              ]
+            },
+            {
+              "key": "b",
+              "type": "radio",
+              "title": "B",
+              "required": true,
+              "options": [
+                "x",
+                "z"
+              ],
+              "visible_if": {
+                "logic": "and",
+                "conditions": [
+                  {
+                    "question": "a",
+                    "operator": "eq",
+                    "value": "y"
+                  }
+                ]
+              }
+            },
+            {
+              "key": "c",
+              "type": "short_text",
+              "title": "C",
+              "required": true,
+              "visible_if": {
+                "logic": "and",
+                "conditions": [
+                  {
+                    "question": "b",
+                    "operator": "eq",
+                    "value": "x"
+                  }
+                ]
+              }
+            },
+            {
+              "key": "d",
+              "type": "short_text",
+              "title": "D",
+              "visible_if": {
+                "logic": "and",
+                "conditions": [
+                  {
+                    "question": "b",
+                    "operator": "neq",
+                    "value": "x"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "key": "s2",
+          "visible_if": {
+            "logic": "or",
+            "conditions": [
+              {
+                "question": "a",
+                "operator": "eq",
+                "value": "n"
+              },
+              {
+                "logic": "and",
+                "conditions": [
+                  {
+                    "question": "b",
+                    "operator": "eq",
+                    "value": "z"
+                  },
+                  {
+                    "question": "a",
+                    "operator": "answered"
+                  }
+                ]
+              }
+            ]
+          },
+          "questions": [
+            {
+              "key": "e",
+              "type": "short_text",
+              "title": "E",
+              "required": true
+            }
+          ]
+        }
+      ]
+    },
+    "ops": {
+      "sections": [
+        {
+          "key": "s1",
+          "questions": [
+            {
+              "key": "n",
+              "type": "linear_scale",
+              "title": "N",
+              "settings": {
+                "min": 0,
+                "max": 10
+              }
+            },
+            {
+              "key": "t",
+              "type": "short_text",
+              "title": "T"
+            },
+            {
+              "key": "m",
+              "type": "checkbox",
+              "title": "M",
+              "options": [
+                "a",
+                "b",
+                "c"
+              ]
+            },
+            {
+              "key": "gt5",
+              "type": "short_text",
+              "title": "gt5",
+              "visible_if": {
+                "conditions": [
+                  {
+                    "question": "n",
+                    "operator": "gt",
+                    "value": 5
+                  }
+                ]
+              }
+            },
+            {
+              "key": "lte5",
+              "type": "short_text",
+              "title": "lte5",
+              "visible_if": {
+                "conditions": [
+                  {
+                    "question": "n",
+                    "operator": "lte",
+                    "value": "5"
+                  }
+                ]
+              }
+            },
+            {
+              "key": "has_abc",
+              "type": "short_text",
+              "title": "has",
+              "visible_if": {
+                "conditions": [
+                  {
+                    "question": "t",
+                    "operator": "contains",
+                    "value": "abc"
+                  }
+                ]
+              }
+            },
+            {
+              "key": "no_abc",
+              "type": "short_text",
+              "title": "no",
+              "visible_if": {
+                "conditions": [
+                  {
+                    "question": "t",
+                    "operator": "not_contains",
+                    "value": "abc"
+                  }
+                ]
+              }
+            },
+            {
+              "key": "m_has_b",
+              "type": "short_text",
+              "title": "mb",
+              "visible_if": {
+                "conditions": [
+                  {
+                    "question": "m",
+                    "operator": "contains",
+                    "value": "b"
+                  }
+                ]
+              }
+            },
+            {
+              "key": "m_in",
+              "type": "short_text",
+              "title": "min",
+              "visible_if": {
+                "conditions": [
+                  {
+                    "question": "m",
+                    "operator": "in",
+                    "value": [
+                      "c",
+                      "z"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "key": "t_empty",
+              "type": "short_text",
+              "title": "te",
+              "visible_if": {
+                "conditions": [
+                  {
+                    "question": "t",
+                    "operator": "not_answered"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "validation": {
+      "sections": [
+        {
+          "key": "s1",
+          "questions": [
+            {
+              "key": "num",
+              "type": "short_text",
+              "title": "num",
+              "settings": {
+                "validation": {
+                  "type": "number",
+                  "min": 1,
+                  "max": 10
+                }
+              }
+            },
+            {
+              "key": "int",
+              "type": "short_text",
+              "title": "int",
+              "settings": {
+                "validation": {
+                  "type": "integer"
+                }
+              }
+            },
+            {
+              "key": "len",
+              "type": "paragraph",
+              "title": "len",
+              "settings": {
+                "validation": {
+                  "type": "length",
+                  "min": 2,
+                  "max": 4
+                }
+              }
+            },
+            {
+              "key": "email",
+              "type": "short_text",
+              "title": "email",
+              "settings": {
+                "validation": {
+                  "type": "email"
+                }
+              }
+            },
+            {
+              "key": "re",
+              "type": "short_text",
+              "title": "re",
+              "settings": {
+                "validation": {
+                  "type": "regex",
+                  "pattern": "[A-Z]\\d{3}",
+                  "message": "需為一個大寫字母加三位數字"
+                }
+              }
+            },
+            {
+              "key": "radio",
+              "type": "radio",
+              "title": "radio",
+              "options": [
+                "x",
+                "y"
+              ],
+              "settings": {
+                "has_other": true
+              }
+            },
+            {
+              "key": "drop",
+              "type": "dropdown",
+              "title": "drop",
+              "options": [
+                "x",
+                "y"
+              ]
+            },
+            {
+              "key": "cb",
+              "type": "checkbox",
+              "title": "cb",
+              "options": [
+                "a",
+                "b",
+                "c"
+              ],
+              "settings": {
+                "min_select": 2,
+                "max_select": 2
+              }
+            },
+            {
+              "key": "scale",
+              "type": "linear_scale",
+              "title": "scale",
+              "settings": {
+                "min": 1,
+                "max": 5
+              }
+            },
+            {
+              "key": "grid",
+              "type": "grid_radio",
+              "title": "grid",
+              "required": true,
+              "settings": {
+                "rows": [
+                  "r1",
+                  "r2"
+                ],
+                "columns": [
+                  "c1",
+                  "c2"
+                ]
+              }
+            },
+            {
+              "key": "gridcb",
+              "type": "grid_checkbox",
+              "title": "gridcb",
+              "settings": {
+                "rows": [
+                  "r1",
+                  "r2"
+                ],
+                "columns": [
+                  "c1",
+                  "c2"
+                ]
+              }
+            },
+            {
+              "key": "date",
+              "type": "date",
+              "title": "date"
+            },
+            {
+              "key": "time",
+              "type": "time",
+              "title": "time"
+            }
+          ]
+        }
+      ]
+    },
+    "grid": {
+      "sections": [
+        {
+          "key": "s1",
+          "title": "方格",
+          "questions": [
+            {
+              "key": "g",
+              "type": "grid_radio",
+              "title": "滿意度",
+              "settings": {
+                "rows": [
+                  "服務",
+                  "價格"
+                ],
+                "columns": [
+                  "滿意",
+                  "普通",
+                  "不滿意"
+                ]
+              }
+            },
+            {
+              "key": "why_service",
+              "type": "short_text",
+              "title": "服務哪裡不滿意？",
+              "required": true,
+              "visible_if": {
+                "logic": "and",
+                "conditions": [
+                  {
+                    "question": "g",
+                    "row": "服務",
+                    "operator": "eq",
+                    "value": "不滿意"
+                  }
+                ]
+              }
+            },
+            {
+              "key": "price_ok",
+              "type": "short_text",
+              "title": "價格可接受的原因",
+              "visible_if": {
+                "logic": "and",
+                "conditions": [
+                  {
+                    "question": "g",
+                    "row": "價格",
+                    "operator": "in",
+                    "value": [
+                      "滿意",
+                      "普通"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "key": "gc",
+              "type": "grid_checkbox",
+              "title": "各餐吃什麼",
+              "settings": {
+                "rows": [
+                  "早餐",
+                  "午餐"
+                ],
+                "columns": [
+                  "飯",
+                  "麵"
+                ]
+              }
+            },
+            {
+              "key": "noodle",
+              "type": "short_text",
+              "title": "午餐吃哪種麵？",
+              "visible_if": {
+                "logic": "and",
+                "conditions": [
+                  {
+                    "question": "gc",
+                    "row": "午餐",
+                    "operator": "eq",
+                    "value": "麵"
+                  }
+                ]
+              }
+            },
+            {
+              "key": "skipped_lunch",
+              "type": "short_text",
+              "title": "為什麼沒吃午餐？",
+              "visible_if": {
+                "logic": "and",
+                "conditions": [
+                  {
+                    "question": "gc",
+                    "row": "午餐",
+                    "operator": "not_answered"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "statement": {
+      "sections": [
+        {
+          "key": "s1",
+          "title": "",
+          "questions": [
+            {
+              "key": "intro",
+              "type": "statement",
+              "title": "",
+              "description": "說明文字",
+              "required": true
+            },
+            {
+              "key": "q1",
+              "type": "radio",
+              "title": "要繼續嗎？",
+              "required": true,
+              "options": [
+                "是",
+                "否"
+              ]
+            },
+            {
+              "key": "note",
+              "type": "statement",
+              "title": "注意事項",
+              "description": "以下題目只給選「是」的人",
+              "required": true,
+              "visible_if": {
+                "logic": "and",
+                "conditions": [
+                  {
+                    "question": "q1",
+                    "operator": "eq",
+                    "value": "是"
+                  }
+                ]
+              }
+            },
+            {
+              "key": "q2",
+              "type": "short_text",
+              "title": "原因",
+              "visible_if": {
+                "logic": "and",
+                "conditions": [
+                  {
+                    "question": "note",
+                    "operator": "not_answered"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "exclusive": {
+      "sections": [
+        {
+          "key": "s1",
+          "title": "",
+          "questions": [
+            {
+              "key": "q1",
+              "type": "checkbox",
+              "title": "你用過哪些功能？",
+              "required": true,
+              "options": [
+                "報表",
+                "排程",
+                "以上功能我都沒有印象"
+              ],
+              "settings": {
+                "has_other": true,
+                "min_select": 2,
+                "exclusive_options": [
+                  "以上功能我都沒有印象"
+                ]
+              }
+            },
+            {
+              "key": "q2",
+              "type": "radio",
+              "title": "最常用哪一個？",
+              "options": [
+                "報表",
+                "排程",
+                "都不常用"
+              ],
+              "settings": {
+                "exclusive_options": [
+                  "都不常用"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "carry": {
+      "sections": [
+        {
+          "key": "s1",
+          "title": "",
+          "questions": [
+            {
+              "key": "used",
+              "type": "checkbox",
+              "title": "請問您使用過以下哪些功能？",
+              "required": true,
+              "options": [
+                "匯入",
+                "匯出",
+                "存檔",
+                "刪除",
+                "都沒用過"
+              ],
+              "settings": {
+                "exclusive_options": [
+                  "都沒用過"
+                ]
+              }
+            },
+            {
+              "key": "rating",
+              "type": "grid_radio",
+              "title": "對這些功能的滿意度",
+              "required": true,
+              "settings": {
+                "carry_from": "used",
+                "rows": [
+                  "匯入",
+                  "匯出",
+                  "存檔",
+                  "刪除"
+                ],
+                "columns": [
+                  "1",
+                  "2",
+                  "3",
+                  "4",
+                  "5"
+                ]
+              }
+            },
+            {
+              "key": "keep",
+              "type": "grid_radio",
+              "title": "是否需要保留這些功能",
+              "required": true,
+              "settings": {
+                "carry_from": "used",
+                "rows": [
+                  "匯入",
+                  "匯出",
+                  "存檔",
+                  "刪除"
+                ],
+                "columns": [
+                  "是",
+                  "否"
+                ]
+              }
+            },
+            {
+              "key": "best",
+              "type": "radio",
+              "title": "最常用哪一個？",
+              "required": true,
+              "options": [
+                "匯入",
+                "匯出",
+                "存檔",
+                "刪除"
+              ],
+              "settings": {
+                "carry_from": "used"
+              }
+            },
+            {
+              "key": "why",
+              "type": "short_text",
+              "title": "為什麼不保留匯入？",
+              "visible_if": {
+                "logic": "and",
+                "conditions": [
+                  {
+                    "question": "keep",
+                    "row": "匯入",
+                    "operator": "eq",
+                    "value": "否"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "visibility": [
+    {
+      "name": "Discord：選「是」看到 q2~q4，看不到 q5",
+      "definition": "xuanwu",
+      "answers": {
+        "q1": "是"
+      },
+      "visible": [
+        "q1",
+        "q2",
+        "q3",
+        "q4"
+      ]
+    },
+    {
+      "name": "Discord：選「否」只看到 q5",
+      "definition": "xuanwu",
+      "answers": {
+        "q1": "否"
+      },
+      "visible": [
+        "q1",
+        "q5"
+      ]
+    },
+    {
+      "name": "Discord：未作答只看到 q1",
+      "definition": "xuanwu",
+      "answers": {},
+      "visible": [
+        "q1"
+      ]
+    },
+    {
+      "name": "串接：a=y,b=x → c 顯示、d 隱藏、s2 隱藏",
+      "definition": "chain",
+      "answers": {
+        "a": "y",
+        "b": "x"
+      },
+      "visible": [
+        "a",
+        "b",
+        "c"
+      ],
+      "sections": [
+        "s1"
+      ]
+    },
+    {
+      "name": "串接：a=n 時 b 隱藏，b 的殘留答案不可觸發 c 或 d",
+      "definition": "chain",
+      "answers": {
+        "a": "n",
+        "b": "x",
+        "c": "殘留"
+      },
+      "visible": [
+        "a",
+        "e"
+      ],
+      "sections": [
+        "s1",
+        "s2"
+      ]
+    },
+    {
+      "name": "串接：a=y,b=z → d 顯示、s2 透過巢狀 AND 顯示",
+      "definition": "chain",
+      "answers": {
+        "a": "y",
+        "b": "z"
+      },
+      "visible": [
+        "a",
+        "b",
+        "d",
+        "e"
+      ],
+      "sections": [
+        "s1",
+        "s2"
+      ]
+    },
+    {
+      "name": "neq 在未作答時為 false",
+      "definition": "chain",
+      "answers": {
+        "a": "y"
+      },
+      "visible": [
+        "a",
+        "b"
+      ],
+      "sections": [
+        "s1"
+      ]
+    },
+    {
+      "name": "數值 gt",
+      "definition": "ops",
+      "answers": {
+        "n": 6
+      },
+      "visible": [
+        "n",
+        "t",
+        "m",
+        "gt5",
+        "t_empty"
+      ]
+    },
+    {
+      "name": "數值 lte 邊界（條件值為字串）",
+      "definition": "ops",
+      "answers": {
+        "n": 5
+      },
+      "visible": [
+        "n",
+        "t",
+        "m",
+        "lte5",
+        "t_empty"
+      ]
+    },
+    {
+      "name": "數值 0 不算未作答",
+      "definition": "ops",
+      "answers": {
+        "n": 0
+      },
+      "visible": [
+        "n",
+        "t",
+        "m",
+        "lte5",
+        "t_empty"
+      ]
+    },
+    {
+      "name": "文字 contains",
+      "definition": "ops",
+      "answers": {
+        "t": "xxabcxx"
+      },
+      "visible": [
+        "n",
+        "t",
+        "m",
+        "has_abc"
+      ]
+    },
+    {
+      "name": "文字 not_contains",
+      "definition": "ops",
+      "answers": {
+        "t": "hello"
+      },
+      "visible": [
+        "n",
+        "t",
+        "m",
+        "no_abc"
+      ]
+    },
+    {
+      "name": "空白字串視為未作答",
+      "definition": "ops",
+      "answers": {
+        "t": "   "
+      },
+      "visible": [
+        "n",
+        "t",
+        "m",
+        "t_empty"
+      ]
+    },
+    {
+      "name": "多選 contains / in",
+      "definition": "ops",
+      "answers": {
+        "m": [
+          "b",
+          "c"
+        ]
+      },
+      "visible": [
+        "n",
+        "t",
+        "m",
+        "m_has_b",
+        "m_in",
+        "t_empty"
+      ]
+    },
+    {
+      "name": "多選 in 無交集",
+      "definition": "ops",
+      "answers": {
+        "m": [
+          "a"
+        ]
+      },
+      "visible": [
+        "n",
+        "t",
+        "m",
+        "t_empty"
+      ]
+    },
+    {
+      "name": "方格：未作答時只有「該列未作答」條件成立",
+      "definition": "grid",
+      "answers": {},
+      "visible": [
+        "g",
+        "gc",
+        "skipped_lunch"
+      ]
+    },
+    {
+      "name": "方格：指定列選了指定欄才顯示（單選方格 eq / in、核取方塊格有勾）",
+      "definition": "grid",
+      "answers": {
+        "g": {
+          "服務": "不滿意",
+          "價格": "普通"
+        },
+        "gc": {
+          "午餐": [
+            "飯",
+            "麵"
+          ]
+        }
+      },
+      "visible": [
+        "g",
+        "why_service",
+        "price_ok",
+        "gc",
+        "noodle"
+      ]
+    },
+    {
+      "name": "方格：其他列選了相同欄不會觸發",
+      "definition": "grid",
+      "answers": {
+        "g": {
+          "服務": "滿意",
+          "價格": "不滿意"
+        },
+        "gc": {
+          "早餐": [
+            "麵"
+          ]
+        }
+      },
+      "visible": [
+        "g",
+        "gc",
+        "skipped_lunch"
+      ]
+    },
+    {
+      "name": "段落：依條件顯示；段落永遠視為未作答（送了值也一樣）",
+      "definition": "statement",
+      "answers": {
+        "q1": "是",
+        "note": "偷塞的值",
+        "intro": "x"
+      },
+      "visible": [
+        "intro",
+        "q1",
+        "note",
+        "q2"
+      ]
+    },
+    {
+      "name": "段落：條件不成立時隱藏",
+      "definition": "statement",
+      "answers": {
+        "q1": "否"
+      },
+      "visible": [
+        "intro",
+        "q1",
+        "q2"
+      ]
+    },
+    {
+      "name": "帶入選項：只顯示第一題選了的列與選項",
+      "definition": "carry",
+      "answers": {
+        "used": [
+          "匯入",
+          "刪除"
+        ]
+      },
+      "visible": [
+        "used",
+        "rating",
+        "keep",
+        "best"
+      ],
+      "carried": {
+        "rating": [
+          "匯入",
+          "刪除"
+        ],
+        "keep": [
+          "匯入",
+          "刪除"
+        ],
+        "best": [
+          "匯入",
+          "刪除"
+        ]
+      }
+    },
+    {
+      "name": "帶入選項：來源題沒作答或只選互斥選項時整題不顯示",
+      "definition": "carry",
+      "answers": {
+        "used": [
+          "都沒用過"
+        ],
+        "rating": {
+          "匯入": "5"
+        }
+      },
+      "visible": [
+        "used"
+      ],
+      "carried": {}
+    },
+    {
+      "name": "帶入選項：來源改選後，舊答案不能再觸發條件",
+      "definition": "carry",
+      "answers": {
+        "used": [
+          "刪除"
+        ],
+        "keep": {
+          "匯入": "否",
+          "刪除": "是"
+        }
+      },
+      "visible": [
+        "used",
+        "rating",
+        "keep",
+        "best"
+      ],
+      "carried": {
+        "rating": [
+          "刪除"
+        ],
+        "keep": [
+          "刪除"
+        ],
+        "best": [
+          "刪除"
+        ]
+      }
+    },
+    {
+      "name": "帶入選項：方格列的條件照常運作",
+      "definition": "carry",
+      "answers": {
+        "used": [
+          "匯入"
+        ],
+        "keep": {
+          "匯入": "否"
+        }
+      },
+      "visible": [
+        "used",
+        "rating",
+        "keep",
+        "best",
+        "why"
+      ]
+    }
+  ],
+  "validation": [
+    {
+      "name": "Discord：選「否」時 q2/q3 必填不生效，隱藏答案被丟棄",
+      "definition": "xuanwu",
+      "answers": {
+        "q1": "否",
+        "q2": 5,
+        "q3": [
+          "A"
+        ]
+      },
+      "errors": [],
+      "saved": [
+        "q1"
+      ]
+    },
+    {
+      "name": "Discord：選「是」時 q2/q3 必填",
+      "definition": "xuanwu",
+      "answers": {
+        "q1": "是"
+      },
+      "errors": [
+        "q2",
+        "q3"
+      ],
+      "saved": [
+        "q1"
+      ]
+    },
+    {
+      "name": "Discord：q1 必填",
+      "definition": "xuanwu",
+      "answers": {},
+      "errors": [
+        "q1"
+      ],
+      "saved": []
+    },
+    {
+      "name": "Discord：完整作答含「其他」",
+      "definition": "xuanwu",
+      "answers": {
+        "q1": "是",
+        "q2": 4,
+        "q3": [
+          "A",
+          "__other__"
+        ],
+        "q4": "很好"
+      },
+      "others": {
+        "q3": "自訂功能"
+      },
+      "errors": [],
+      "saved": [
+        "q1",
+        "q2",
+        "q3",
+        "q4"
+      ],
+      "saved_others": [
+        "q3"
+      ]
+    },
+    {
+      "name": "「其他」未填內容",
+      "definition": "xuanwu",
+      "answers": {
+        "q1": "是",
+        "q2": 4,
+        "q3": [
+          "__other__"
+        ]
+      },
+      "others": {
+        "q3": "  "
+      },
+      "errors": [
+        "q3"
+      ],
+      "saved": [
+        "q1",
+        "q2"
+      ]
+    },
+    {
+      "name": "串接：隱藏的必填 c 不生效",
+      "definition": "chain",
+      "answers": {
+        "a": "n",
+        "e": "ok"
+      },
+      "errors": [],
+      "saved": [
+        "a",
+        "e"
+      ]
+    },
+    {
+      "name": "串接：顯示的必填 c 需作答",
+      "definition": "chain",
+      "answers": {
+        "a": "y",
+        "b": "x"
+      },
+      "errors": [
+        "c"
+      ],
+      "saved": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "name": "格式正確",
+      "definition": "validation",
+      "answers": {
+        "num": "3.5",
+        "int": "-12",
+        "len": "abc",
+        "email": "a@b.co",
+        "re": "A123",
+        "radio": "x",
+        "drop": "y",
+        "cb": [
+          "a",
+          "c"
+        ],
+        "scale": 5,
+        "grid": {
+          "r1": "c1",
+          "r2": "c2"
+        },
+        "gridcb": {
+          "r1": [
+            "c1",
+            "c2"
+          ]
+        },
+        "date": "2024-02-29",
+        "time": "23:59"
+      },
+      "errors": [],
+      "saved": [
+        "num",
+        "int",
+        "len",
+        "email",
+        "re",
+        "radio",
+        "drop",
+        "cb",
+        "scale",
+        "grid",
+        "gridcb",
+        "date",
+        "time"
+      ]
+    },
+    {
+      "name": "格式錯誤",
+      "definition": "validation",
+      "answers": {
+        "num": "11",
+        "int": "1.5",
+        "len": "a",
+        "email": "nope",
+        "re": "a123",
+        "radio": "z",
+        "drop": "__other__",
+        "cb": [
+          "a"
+        ],
+        "scale": 6,
+        "grid": {
+          "r1": "c1"
+        },
+        "gridcb": {
+          "r1": [
+            "c9"
+          ]
+        },
+        "date": "2023-02-29",
+        "time": "24:00"
+      },
+      "errors": [
+        "num",
+        "int",
+        "len",
+        "email",
+        "re",
+        "radio",
+        "drop",
+        "cb",
+        "scale",
+        "grid",
+        "gridcb",
+        "date",
+        "time"
+      ],
+      "saved": []
+    },
+    {
+      "name": "型別錯誤",
+      "definition": "validation",
+      "answers": {
+        "num": 5,
+        "radio": [
+          "x"
+        ],
+        "cb": "a",
+        "scale": "3",
+        "grid": [
+          "c1"
+        ],
+        "date": 20240101
+      },
+      "errors": [
+        "num",
+        "radio",
+        "cb",
+        "scale",
+        "grid",
+        "date"
+      ],
+      "saved": []
+    },
+    {
+      "name": "數字格式邊界",
+      "definition": "validation",
+      "answers": {
+        "num": "inf",
+        "int": "1e3",
+        "grid": {
+          "r1": "c1",
+          "r2": "c1"
+        }
+      },
+      "errors": [
+        "num",
+        "int"
+      ],
+      "saved": [
+        "grid"
+      ]
+    },
+    {
+      "name": "未知題目 key 被忽略",
+      "definition": "validation",
+      "answers": {
+        "hacker": "x",
+        "grid": {
+          "r1": "c1",
+          "r2": "c1"
+        }
+      },
+      "errors": [],
+      "saved": [
+        "grid"
+      ]
+    },
+    {
+      "name": "方格列條件：顯示時必填生效",
+      "definition": "grid",
+      "answers": {
+        "g": {
+          "服務": "不滿意"
+        }
+      },
+      "errors": [
+        "why_service"
+      ],
+      "saved": [
+        "g"
+      ]
+    },
+    {
+      "name": "方格列條件：隱藏時必填不生效、答案被丟棄",
+      "definition": "grid",
+      "answers": {
+        "g": {
+          "服務": "滿意"
+        },
+        "why_service": "不該保存"
+      },
+      "errors": [],
+      "saved": [
+        "g"
+      ]
+    },
+    {
+      "name": "段落：必填不生效、答案不保存",
+      "definition": "statement",
+      "answers": {
+        "q1": "是",
+        "intro": "hack",
+        "note": [
+          "x"
+        ]
+      },
+      "errors": [],
+      "saved": [
+        "q1"
+      ]
+    },
+    {
+      "name": "段落：其他題目的必填照常檢查",
+      "definition": "statement",
+      "answers": {},
+      "errors": [
+        "q1"
+      ],
+      "saved": []
+    },
+    {
+      "name": "互斥選項：單獨選擇有效，不受至少選幾項限制",
+      "definition": "exclusive",
+      "answers": {
+        "q1": [
+          "以上功能我都沒有印象"
+        ]
+      },
+      "errors": [],
+      "saved": [
+        "q1"
+      ]
+    },
+    {
+      "name": "互斥選項：與其他選項同時選擇無效",
+      "definition": "exclusive",
+      "answers": {
+        "q1": [
+          "報表",
+          "以上功能我都沒有印象"
+        ]
+      },
+      "errors": [
+        "q1"
+      ],
+      "saved": []
+    },
+    {
+      "name": "互斥選項：沒選互斥選項時照常檢查至少選幾項",
+      "definition": "exclusive",
+      "answers": {
+        "q1": [
+          "報表"
+        ]
+      },
+      "errors": [
+        "q1"
+      ],
+      "saved": []
+    },
+    {
+      "name": "互斥選項：一般選項照常可複選",
+      "definition": "exclusive",
+      "answers": {
+        "q1": [
+          "報表",
+          "排程"
+        ],
+        "q2": "都不常用"
+      },
+      "errors": [],
+      "saved": [
+        "q1",
+        "q2"
+      ]
+    },
+    {
+      "name": "帶入選項：只需回答顯示的列，舊答案不保存",
+      "definition": "carry",
+      "answers": {
+        "used": [
+          "匯入",
+          "刪除"
+        ],
+        "rating": {
+          "匯入": "5",
+          "刪除": "3",
+          "匯出": "1"
+        },
+        "keep": {
+          "匯入": "是",
+          "刪除": "否"
+        },
+        "best": "刪除"
+      },
+      "errors": [],
+      "saved": [
+        "used",
+        "rating",
+        "keep",
+        "best"
+      ],
+      "saved_values": {
+        "used": [
+          "匯入",
+          "刪除"
+        ],
+        "rating": {
+          "匯入": "5",
+          "刪除": "3"
+        },
+        "keep": {
+          "匯入": "是",
+          "刪除": "否"
+        },
+        "best": "刪除"
+      }
+    },
+    {
+      "name": "帶入選項：顯示的列都要作答",
+      "definition": "carry",
+      "answers": {
+        "used": [
+          "匯入",
+          "刪除"
+        ],
+        "rating": {
+          "匯入": "5"
+        },
+        "keep": {
+          "匯入": "是",
+          "刪除": "否"
+        },
+        "best": "匯入"
+      },
+      "errors": [
+        "rating"
+      ],
+      "saved": [
+        "used",
+        "keep",
+        "best"
+      ]
+    },
+    {
+      "name": "帶入選項：選了不顯示的選項視為未作答",
+      "definition": "carry",
+      "answers": {
+        "used": [
+          "匯入"
+        ],
+        "rating": {
+          "匯入": "4"
+        },
+        "keep": {
+          "匯入": "是"
+        },
+        "best": "刪除"
+      },
+      "errors": [
+        "best"
+      ],
+      "saved": [
+        "used",
+        "rating",
+        "keep"
+      ]
+    },
+    {
+      "name": "帶入選項：來源只選互斥選項時後續必填不生效",
+      "definition": "carry",
+      "answers": {
+        "used": [
+          "都沒用過"
+        ],
+        "best": "匯入"
+      },
+      "errors": [],
+      "saved": [
+        "used"
+      ]
+    }
+  ]
+}

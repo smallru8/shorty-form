@@ -1,0 +1,264 @@
+{
+  "format": "rg-survey",
+  "version": 1,
+  "survey": {
+    "title": "新版介面意見調查（範例）",
+    "description": "約需 3 分鐘，回覆僅供內部統計使用。",
+    "start_at": null,
+    "end_at": null,
+    "require_account": false,
+    "require_login": false,
+    "response_policy": "multiple",
+    "submit_message": "感謝您的寶貴意見！",
+    "sections": [
+      {
+        "key": "basic",
+        "title": "",
+        "description": "",
+        "questions": [
+          {
+            "type": "statement",
+            "title": "",
+            "description": "歡迎參與本次調查。\n以下是新版介面的示意圖：",
+            "settings": {
+              "images": [
+                "images/banner.png"
+              ]
+            }
+          },
+          {
+            "key": "used",
+            "type": "radio",
+            "title": "你用過新版介面嗎？",
+            "required": true,
+            "options": [
+              "是",
+              "否"
+            ]
+          },
+          {
+            "key": "why_not",
+            "type": "paragraph",
+            "title": "為什麼還沒使用？",
+            "visible_if": {
+              "logic": "and",
+              "conditions": [
+                {
+                  "question": "used",
+                  "operator": "eq",
+                  "value": "否"
+                }
+              ]
+            }
+          },
+          {
+            "key": "features",
+            "type": "checkbox",
+            "title": "你用過哪些功能？",
+            "required": true,
+            "options": [
+              "報表",
+              "排程",
+              "通知",
+              "以上功能我都沒有印象"
+            ],
+            "settings": {
+              "has_other": true,
+              "max_select": 2,
+              "exclusive_options": [
+                "以上功能我都沒有印象"
+              ]
+            },
+            "visible_if": {
+              "logic": "and",
+              "conditions": [
+                {
+                  "question": "used",
+                  "operator": "eq",
+                  "value": "是"
+                }
+              ]
+            }
+          },
+          {
+            "key": "feature_rating",
+            "type": "grid_radio",
+            "title": "對這些功能的滿意度",
+            "description": "只會列出上一題勾選的功能",
+            "required": true,
+            "settings": {
+              "carry_from": "features",
+              "rows": [
+                "報表",
+                "排程",
+                "通知"
+              ],
+              "columns": [
+                "1",
+                "2",
+                "3",
+                "4",
+                "5"
+              ]
+            }
+          },
+          {
+            "key": "plan",
+            "type": "radio",
+            "title": "你比較喜歡哪個配色？",
+            "options": [
+              "方案 A",
+              "方案 B"
+            ],
+            "settings": {
+              "option_images": {
+                "方案 A": "images/plan-a.png",
+                "方案 B": "images/plan-b.png"
+              }
+            }
+          },
+          {
+            "key": "dept",
+            "type": "dropdown",
+            "title": "所屬部門",
+            "options": [
+              "研發",
+              "業務",
+              "行政"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "detail",
+        "title": "使用體驗",
+        "description": "只有用過新版介面的人會看到這一頁。",
+        "visible_if": {
+          "logic": "and",
+          "conditions": [
+            {
+              "question": "used",
+              "operator": "eq",
+              "value": "是"
+            }
+          ]
+        },
+        "questions": [
+          {
+            "key": "score",
+            "type": "linear_scale",
+            "title": "整體滿意度",
+            "required": true,
+            "settings": {
+              "min": 1,
+              "max": 5,
+              "min_label": "很不滿意",
+              "max_label": "非常滿意"
+            }
+          },
+          {
+            "key": "low_score",
+            "type": "short_text",
+            "title": "哪裡讓你不滿意？",
+            "visible_if": {
+              "logic": "and",
+              "conditions": [
+                {
+                  "question": "score",
+                  "operator": "lte",
+                  "value": 2
+                }
+              ]
+            }
+          },
+          {
+            "key": "rate",
+            "type": "grid_radio",
+            "title": "請評分",
+            "required": true,
+            "settings": {
+              "rows": [
+                "速度",
+                "穩定性"
+              ],
+              "columns": [
+                "好",
+                "普通",
+                "差"
+              ]
+            }
+          },
+          {
+            "key": "slow",
+            "type": "paragraph",
+            "title": "速度哪裡需要改善？",
+            "visible_if": {
+              "logic": "and",
+              "conditions": [
+                {
+                  "question": "rate",
+                  "operator": "eq",
+                  "value": "差",
+                  "row": "速度"
+                }
+              ]
+            }
+          },
+          {
+            "key": "devices",
+            "type": "grid_checkbox",
+            "title": "各情境使用哪些裝置？",
+            "settings": {
+              "rows": [
+                "上班",
+                "通勤"
+              ],
+              "columns": [
+                "電腦",
+                "手機",
+                "平板"
+              ]
+            }
+          },
+          {
+            "key": "mobile_commute",
+            "type": "short_text",
+            "title": "通勤時用手機最常做什麼？",
+            "visible_if": {
+              "logic": "and",
+              "conditions": [
+                {
+                  "question": "devices",
+                  "row": "通勤",
+                  "operator": "eq",
+                  "value": "手機"
+                }
+              ]
+            }
+          },
+          {
+            "key": "email",
+            "type": "short_text",
+            "title": "聯絡 Email（選填）",
+            "settings": {
+              "validation": {
+                "type": "email",
+                "message": "請輸入有效的 Email"
+              }
+            }
+          },
+          {
+            "key": "date",
+            "type": "date",
+            "title": "方便訪談的日期"
+          },
+          {
+            "key": "time",
+            "type": "time",
+            "title": "方便訪談的時間"
+          }
+        ]
+      }
+    ]
+  }
+}
